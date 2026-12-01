@@ -95,10 +95,15 @@ end
 
 ```ruby
 def destroy
-  Invoice.find(params[:id]).destroy
-  expose nil
+  invoice = Invoice.find(params[:id])
+  invoice.destroy
+  expose invoice
 end
 ```
+
+Pass the record to `expose`. If `destroy` adds errors to the record, `expose` returns 422 instead of 204. See [Error Detection](#error-detection).
+
+`expose nil` skips the check and always returns 204.
 
 ## Error Detection
 
