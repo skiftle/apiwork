@@ -203,6 +203,10 @@ module Apiwork
         self.class.member_wrapper.wrap(data, metadata, representation_class.root_key, meta)
       end
 
+      def process_no_content(data, representation_class, request)
+        apply_capabilities(data, representation_class, request, wrapper_type: :member)
+      end
+
       def process_error(error, representation_class, context: {})
         data = self.class.error_serializer.serialize(error, context:)
         self.class.error_wrapper.wrap(data)

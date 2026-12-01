@@ -409,8 +409,8 @@ let!(:address) { Address.create!(city: 'Stockholm', country: 'SE', customer: cus
 ### Payment
 
 ```ruby
-let!(:payment1) { Payment.create!(amount: 1500.00, customer:, invoice: invoice1, method: :credit_card, reference: 'ch_abc123', status: :completed) }
-let!(:payment2) { Payment.create!(amount: 500.00, customer:, invoice: invoice2, method: :bank_transfer, reference: 'bt_def456', status: :pending) }
+let!(:payment1) { Payment.create!(customer:, amount: 1500.00, invoice: invoice1, method: :credit_card, reference: 'ch_abc123', status: :completed) }
+let!(:payment2) { Payment.create!(customer:, amount: 500.00, invoice: invoice2, method: :bank_transfer, reference: 'bt_def456', status: :pending) }
 ```
 
 ### Service (nested under Customer)
@@ -530,7 +530,7 @@ end
 
 ## Record Attribute Order
 
-Alphabetical by key name. Always.
+Shorthand keys first, then alphabetical by key name. Always.
 
 ```ruby
 Invoice.create!(customer: customer1, due_on: 3.days.from_now, number: 'INV-001', status: :draft)

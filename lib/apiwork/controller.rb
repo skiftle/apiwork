@@ -122,12 +122,13 @@ module Apiwork
     #     expose invoice, status: :created
     #   end
     def expose(data, meta: {}, status: nil)
+      representation_class = contract_class.representation_class
+
       if contract_class.actions[action_name.to_sym]&.response&.no_content?
+        adapter.process_no_content(data, representation_class, contract.request) if representation_class
         head :no_content
         return
       end
-
-      representation_class = contract_class.representation_class
 
       body = if representation_class
                action = resource.actions[action_name.to_sym]

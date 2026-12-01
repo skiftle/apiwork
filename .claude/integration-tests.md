@@ -49,6 +49,7 @@ spec/integration/
 │   │   │       └── types_spec.rb
 │   │   ├── domain_errors_spec.rb
 │   │   ├── nested_resources_spec.rb
+│   │   ├── no_content_spec.rb
 │   │   ├── preload_spec.rb
 │   │   ├── response_format_spec.rb
 │   │   ├── singular_resource_spec.rb
@@ -519,6 +520,7 @@ HTTP verbs in REST order: `get`, `post`, `patch`, `put`, `delete`.
 | `sti_spec.rb` | Create person/company via type, update preserves type, index mixed types, delete STI |
 | `singular_resource_spec.rb` | Show/create/update/destroy without :id |
 | `nested_resources_spec.rb` | Parent scoping, cross-parent isolation, create under parent, non-nested coexistence |
+| `no_content_spec.rb` | Delete returns 204, refused delete returns domain error |
 | `action_restrictions_spec.rb` | only: restricts actions, except: restricts actions |
 | `domain_errors_spec.rb` | Domain-specific error handling |
 | `preload_spec.rb` | Attribute preload associations, capability runner preloads |
