@@ -80,6 +80,22 @@ RSpec.describe Apiwork::Representation::Inheritance do
     end
   end
 
+  describe '#subclasses' do
+    it 'returns the subclasses' do
+      base = Class.new(Apiwork::Representation::Base) do
+        abstract!
+        model Customer
+      end
+
+      subclass1 = stub_const('PersonCustomerRepresentation', Class.new(base) { model PersonCustomer })
+      subclass2 = stub_const('CompanyCustomerRepresentation', Class.new(base) { model CompanyCustomer })
+      inheritance = described_class.new(base)
+      base.inheritance = inheritance
+
+      expect(inheritance.subclasses).to eq([subclass2, subclass1])
+    end
+  end
+
   describe '#transform?' do
     context 'when subclass has different STI name' do
       it 'returns true when transform' do

@@ -15,6 +15,6 @@ RSpec.configure do |config|
   config.filter_rails_from_backtrace!
 
   config.before do
-    Apiwork.prepare!(eager_load: true)
+    Apiwork.prepare!
   end
 end

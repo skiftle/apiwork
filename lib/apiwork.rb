@@ -13,7 +13,7 @@ module Apiwork
       routes.call(env)
     end
 
-    def prepare!(eager_load: false)
+    def prepare!
       API.clear!
       Adapter.clear!
       ErrorCode.clear!
@@ -22,7 +22,14 @@ module Apiwork
       ErrorCode.register_defaults!
       Export.register_defaults!
       load_api_definitions!
-      eager_load_representations! if eager_load
+      @representations_eager_loaded = false
+    end
+
+    def eager_load_representations!
+      return if @representations_eager_loaded
+
+      Rails.autoloaders.main.eager_load_dir(Rails.root.join('app/representations'))
+      @representations_eager_loaded = true
     end
 
     private
@@ -35,10 +42,6 @@ module Apiwork
 
     def draw_routes
       API::Router.draw
-    end
-
-    def eager_load_representations!
-      Dir[Rails.root.join('app/representations/**/*.rb')].sort.each(&method(:require_dependency))
     end
 
     def load_api_definitions!

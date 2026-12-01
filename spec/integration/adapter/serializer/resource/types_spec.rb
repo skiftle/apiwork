@@ -113,7 +113,7 @@ RSpec.describe 'Resource serializer types', type: :integration do
     it 'has person and company variants' do
       variant_refs = customer_type.variants.map(&:reference)
 
-      expect(variant_refs).to contain_exactly(:company_customer, :person_customer)
+      expect(variant_refs).to eq([:company_customer, :person_customer])
     end
   end
 
