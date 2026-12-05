@@ -206,7 +206,6 @@ module Apiwork
                 deprecated: association.deprecated?,
                 description: association.description,
                 example: association.example,
-                nullable: association.nullable?,
                 optional: true,
               }
 

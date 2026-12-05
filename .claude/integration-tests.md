@@ -46,6 +46,7 @@ spec/integration/
 │   │   │       ├── body_params_spec.rb
 │   │   │       ├── custom_actions_spec.rb
 │   │   │       ├── nested_attributes_spec.rb
+│   │   │       ├── nested_types_spec.rb
 │   │   │       └── types_spec.rb
 │   │   ├── domain_errors_spec.rb
 │   │   ├── nested_resources_spec.rb
@@ -126,6 +127,7 @@ One file per feature. Max 200 lines per file. Subdirectories for complex domains
 
 Capability directories use consistent file names:
 - `types_spec.rb` — Generated types verified via introspection
+- `<feature>_types_spec.rb` — Generated types of one feature, for capabilities whose types exceed one file (e.g., `nested_types_spec.rb`)
 - `request_spec.rb` — HTTP runtime tests (for capabilities with a single request spec)
 - Feature-specific names for capabilities with multiple request specs (e.g., `string_spec.rb`, `logical_spec.rb`)
 
@@ -499,13 +501,19 @@ HTTP verbs in REST order: `get`, `post`, `patch`, `put`, `delete`.
 |-------|-------|
 | Create payload | type :object, writable attributes, required/optional, enum references, excludes non-writable |
 | Update payload | type :object, all writable attributes optional |
+| STI payloads | customer create/update as union with type discriminator |
+| Writable association | items as optional array of nested payload references |
+| Nullable writable association | address as optional nested payload reference, never nullable |
+
+#### Generated Nested Types (`capability/writing/nested_types_spec.rb`)
+
+| Group | Tests |
+|-------|-------|
 | Nested payload union | type :union, OP discriminator, create/update/delete variants |
 | Nested create payload | OP literal 'create', optional id, writable fields |
 | Nested update payload | OP literal 'update', optional id, writable fields |
 | Nested delete payload | only OP and id, id required |
 | Deep nesting | items adjustments nested payload chain |
-| STI payloads | customer create/update as union with type discriminator |
-| Writable association | items as optional array of nested payload references |
 
 ### Validation
 

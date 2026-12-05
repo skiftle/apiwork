@@ -73,6 +73,10 @@ For association configuration, see [Associations](../../representations/associat
 
 Requires `allow_destroy: true` on `accepts_nested_attributes_for` in the model.
 
+A nested association takes an operation. `null` is not an operation. Use `OP: 'delete'` to remove a record.
+
+To remove the link and keep the record, set the foreign key to `null` on the record that holds it. Requires the foreign key as a writable attribute.
+
 ### Mixed Operations
 
 Combine operations in one request:

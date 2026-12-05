@@ -15,7 +15,7 @@ module Api
         attribute :phone
       end
 
-      has_one :address
+      has_one :address, nullable: true, writable: true
       has_many :services
     end
   end

@@ -9,5 +9,7 @@ class Customer < ApplicationRecord
   has_many :tags, through: :taggings
   has_many :activities, as: :target, dependent: :destroy
 
+  accepts_nested_attributes_for :address
+
   validates :name, presence: true, uniqueness: true
 end
