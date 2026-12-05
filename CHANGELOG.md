@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.2](https://github.com/skiftle/apiwork/compare/apiwork/v0.7.1...apiwork/v0.7.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* keep an explicit null in the validated params ([c99c539](https://github.com/skiftle/apiwork/commit/c99c539af8adfae7d7e6d367bd9602a9c7ea30a3))
+* load STI subclass representations when an inheritance lists them ([91cf96b](https://github.com/skiftle/apiwork/commit/91cf96b0053c90fe7fb3f23f61cf6c7bcac60797))
+* reject null for a nested association ([484fb74](https://github.com/skiftle/apiwork/commit/484fb74fe29c8b8444c53a70d4dd474240bcc3af))
+* report domain errors for a no content action ([eb69d58](https://github.com/skiftle/apiwork/commit/eb69d58697616965b6a86075869113c1084a7011))
+
 ## [0.7.1](https://github.com/skiftle/apiwork/compare/apiwork/v0.7.0...apiwork/v0.7.1) (2026-08-07)
 
 
