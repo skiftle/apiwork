@@ -59,6 +59,17 @@ RSpec.describe 'Body params', type: :request do
       expect(invoice1.number).to eq('INV-001')
     end
 
+    it 'updates a provided field to null' do
+      patch "/api/v1/invoices/#{invoice1.id}",
+            as: :json,
+            params: { invoice: { notes: nil } }
+
+      expect(response).to have_http_status(:ok)
+      invoice1.reload
+      expect(invoice1.notes).to be_nil
+      expect(invoice1.number).to eq('INV-001')
+    end
+
     it 'returns error for unknown field on update' do
       patch "/api/v1/invoices/#{invoice1.id}",
             as: :json,

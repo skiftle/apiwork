@@ -77,7 +77,7 @@ module Apiwork
           value = param_options[:default] if value.nil? && param_options.key?(:default)
           nullable_error = validate_nullable(name, value, param_options, data, field_path)
           return [[nullable_error], NOT_SET] if nullable_error
-          return [[], NOT_SET] if value.nil?
+          return [[], data.key?(name) ? nil : NOT_SET] if value.nil?
 
           enum_error = validate_enum_value(name, value, param_options[:enum], field_path)
           return [[enum_error], NOT_SET] if enum_error

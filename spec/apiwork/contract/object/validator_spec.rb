@@ -151,7 +151,7 @@ RSpec.describe Apiwork::Contract::Object::Validator do
     end
 
     context 'when nullable field is null' do
-      it 'returns no issues' do
+      it 'returns the null value' do
         contract_class = create_test_contract do
           action :create do
             request do
@@ -167,6 +167,7 @@ RSpec.describe Apiwork::Contract::Object::Validator do
         result = validator.validate({ title: nil })
 
         expect(result).to be_valid
+        expect(result.params).to eq({ title: nil })
       end
     end
 
