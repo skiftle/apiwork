@@ -53,7 +53,7 @@ module Apiwork
           end
 
           issues.concat(check_unknown_params(data, path))
-          Result.new(issues:, params:)
+          Result.new(issues:, params: build_ordered_params(params, data))
         end
 
         private
@@ -67,6 +67,10 @@ module Apiwork
           )]
 
           Result.new(issues:, params: {})
+        end
+
+        def build_ordered_params(params, data)
+          params.slice(*data.keys).merge(params)
         end
 
         def validate_param(name, value, param_options, data, path, current_depth:, max_depth:)
@@ -524,8 +528,10 @@ module Apiwork
             max_depth:,
           )
 
-          validated_value = validated_value.merge(discriminator => discriminator_value) if validated_value.is_a?(Hash)
-          [error, validated_value]
+          return [error, validated_value] unless validated_value.is_a?(Hash)
+
+          discriminated_value = validated_value.merge(discriminator => discriminator_value)
+          [error, build_ordered_params(discriminated_value, value)]
         end
 
         def normalize_discriminator_value(value)

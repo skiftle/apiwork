@@ -5,7 +5,7 @@ require 'rails_helper'
 RSpec.describe 'Sorting', type: :request do
   let!(:customer) { Customer.create!(email: 'billing@acme.com', name: 'Acme Corp') }
   let!(:invoice1) { Invoice.create!(customer: customer, due_on: 3.days.from_now, number: 'INV-001', status: :draft) }
-  let!(:invoice2) { Invoice.create!(customer: customer, due_on: 2.days.from_now, number: 'INV-002', status: :sent) }
+  let!(:invoice2) { Invoice.create!(customer: customer, due_on: 2.days.from_now, notes: 'Rush delivery', number: 'INV-002', status: :sent) }
   let!(:invoice3) { Invoice.create!(customer: customer, due_on: 1.day.from_now, number: 'INV-003', status: :paid) }
 
   let!(:item1) { Item.create!(description: 'Consulting hours', invoice: invoice1, quantity: 10, unit_price: 150.00) }
@@ -31,12 +31,22 @@ RSpec.describe 'Sorting', type: :request do
       expect(numbers).to eq(%w[INV-003 INV-002 INV-001])
     end
 
-    it 'sorts by multiple fields' do
-      get '/api/v1/invoices', params: { sort: { number: 'desc', status: 'asc' } }
+    it 'sorts by multiple fields in the order of the keys' do
+      get '/api/v1/invoices', params: { sort: { notes: 'asc', updated_at: 'desc' } }
 
       expect(response).to have_http_status(:ok)
       body = response.parsed_body
-      expect(body['invoices'].length).to eq(3)
+      numbers = body['invoices'].map { |invoice| invoice['number'] }
+      expect(numbers).to eq(%w[INV-003 INV-001 INV-002])
+    end
+
+    it 'sorts by multiple fields in the order of the keys of an array item' do
+      get '/api/v1/invoices', params: { sort: [{ notes: 'asc', updated_at: 'desc' }] }
+
+      expect(response).to have_http_status(:ok)
+      body = response.parsed_body
+      numbers = body['invoices'].map { |invoice| invoice['number'] }
+      expect(numbers).to eq(%w[INV-003 INV-001 INV-002])
     end
 
     it 'sorts by created_at descending' do

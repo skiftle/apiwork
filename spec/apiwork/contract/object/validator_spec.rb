@@ -213,6 +213,56 @@ RSpec.describe Apiwork::Contract::Object::Validator do
       end
     end
 
+    context 'when fields are provided in another order than the shape' do
+      it 'returns the params in the order of the data' do
+        contract_class = create_test_contract do
+          action :create do
+            request do
+              body do
+                string :number
+                string :notes
+              end
+            end
+          end
+        end
+
+        shape = contract_class.action_for(:create).request.body
+        validator = described_class.new(shape)
+        result = validator.validate({ notes: 'Rush delivery', number: 'INV-001' })
+
+        expect(result).to be_valid
+        expect(result.params.keys).to eq(%i[notes number])
+      end
+    end
+
+    context 'when fields of a discriminated union are provided in another order than the shape' do
+      it 'returns the params in the order of the data' do
+        contract_class = create_test_contract do
+          action :create do
+            request do
+              body do
+                union :payment, discriminator: :kind do
+                  variant tag: 'payment' do
+                    object do
+                      decimal :amount
+                      string :reference
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
+
+        shape = contract_class.action_for(:create).request.body
+        validator = described_class.new(shape)
+        result = validator.validate({ payment: { amount: BigDecimal('1500.00'), kind: 'payment', reference: 'ch_abc123' } })
+
+        expect(result).to be_valid
+        expect(result.params[:payment].keys).to eq(%i[amount kind reference])
+      end
+    end
+
     context 'when string exceeds max length' do
       it 'returns string_too_long issue' do
         contract_class = create_test_contract do
