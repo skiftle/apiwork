@@ -83,7 +83,9 @@ spec/integration/
 ├── introspection/
 │   ├── info_spec.rb
 │   ├── introspection_spec.rb
-│   └── param_types_spec.rb
+│   ├── param_types_spec.rb
+│   ├── scoped_param_references_spec.rb
+│   └── scoped_references_spec.rb
 └── representation/
     ├── associations_spec.rb
     ├── attributes_spec.rb

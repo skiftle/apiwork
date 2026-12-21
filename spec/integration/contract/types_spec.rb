@@ -40,7 +40,7 @@ RSpec.describe 'Contract types', type: :integration do
       end
 
       expect(api.enum_registry.key?(:invoice_status)).to be(true)
-      expect(api.enum_values(:invoice_status)).to eq(%i[draft sent paid overdue void])
+      expect(api.enum_definition(:invoice_status).values).to eq(%i[draft sent paid overdue void])
     end
 
     it 'supports enum with description' do
@@ -137,7 +137,7 @@ RSpec.describe 'Contract types', type: :integration do
       end
 
       expect(api.enum_registry.key?(:status)).to be(true)
-      expect(api.enum_values(:status)).to eq(%i[active inactive])
+      expect(api.enum_definition(:status).values).to eq(%i[active inactive])
     end
   end
 

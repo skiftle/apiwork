@@ -165,4 +165,87 @@ RSpec.describe Apiwork::Contract::Base do
       expect(contract_class.type?(:payment_method)).to be(true)
     end
   end
+
+  describe '.resolve_enum' do
+    it 'returns the enum definition' do
+      contract_class = create_test_contract do
+        identifier :invoice
+
+        enum :status, values: %w[draft sent paid]
+      end
+
+      expect(contract_class.resolve_enum(:status).name).to eq(:invoice_status)
+    end
+
+    it 'returns nil when not found' do
+      contract_class = create_test_contract
+
+      expect(contract_class.resolve_enum(:status)).to be_nil
+    end
+
+    context 'with imported enum' do
+      it 'returns the enum definition' do
+        imported_class = create_test_contract do
+          identifier :payment
+
+          enum :method, values: %w[credit_card bank_transfer]
+        end
+
+        contract_class = create_test_contract do
+          import imported_class, as: :billing
+        end
+
+        expect(contract_class.resolve_enum(:billing_method).name).to eq(:payment_method)
+      end
+    end
+
+    context 'with inherited enum' do
+      it 'returns the enum definition' do
+        parent_class = create_test_contract do
+          identifier :payment
+
+          enum :method, values: %w[credit_card bank_transfer]
+        end
+
+        contract_class = Class.new(parent_class)
+        contract_class.instance_variable_set(:@api_class, ApiTestHelper.api_class)
+        contract_class.identifier :receipt
+
+        expect(contract_class.resolve_enum(:method).name).to eq(:payment_method)
+      end
+    end
+
+    context 'with inherited enum declared without values' do
+      it 'returns the enum definition' do
+        parent_class = create_test_contract do
+          identifier :payment
+
+          enum :method, values: %w[credit_card bank_transfer]
+        end
+
+        contract_class = Class.new(parent_class)
+        contract_class.instance_variable_set(:@api_class, ApiTestHelper.api_class)
+        contract_class.identifier :receipt
+        contract_class.enum :method, description: 'Payment method'
+
+        expect(contract_class.resolve_enum(:method).name).to eq(:payment_method)
+      end
+    end
+
+    context 'with circular import' do
+      it 'returns nil' do
+        contract_class = create_test_contract do
+          identifier :invoice
+
+          enum :status, values: %w[draft sent paid]
+        end
+
+        imported_class = create_test_contract
+        contract_class.import imported_class, as: :billing
+        imported_class.import contract_class, as: :billing
+
+        expect(contract_class.resolve_enum(:billing_billing_status)).to be_nil
+      end
+    end
+  end
 end

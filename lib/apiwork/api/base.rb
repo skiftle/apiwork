@@ -783,8 +783,8 @@ module Apiwork
           enum_registry.exists?(name, scope:)
         end
 
-        def enum_values(name, scope: nil)
-          enum_registry.values(name, scope:)
+        def enum_definition(name, scope: nil)
+          enum_registry.find(name, scope:)
         end
 
         def scoped_type_name(scope, name)

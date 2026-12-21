@@ -603,18 +603,26 @@ module Apiwork
           enum_values(name).present?
         end
 
-        def enum_values(enum_name, visited: Set.new)
+        def enum_values(enum_name)
+          resolve_enum(enum_name)&.values
+        end
+
+        def resolve_enum(enum_name, visited: Set.new)
           return nil if visited.include?(self)
 
           if api_class
-            result = api_class.enum_values(enum_name, scope: self)
-            return result if result
+            enum_definition = api_class.enum_definition(enum_name, scope: self)
+            return enum_definition if enum_definition&.values
           end
 
-          result = resolve_imported_enum_values(enum_name, visited: visited.dup.add(self))
-          return result if result
+          enum_definition = resolve_imported_enum(enum_name, visited: visited.dup.add(self))
+          return enum_definition if enum_definition
 
-          resolve_parent_enum_values(enum_name, visited: visited.dup.add(self))
+          resolve_parent_enum(enum_name, visited: visited.dup.add(self))
+        end
+
+        def resolve_enum!(enum_name)
+          resolve_enum(enum_name) || raise(ConfigurationError, "Enum :#{enum_name} not found.")
         end
 
         def scoped_type_name(name)
@@ -649,7 +657,7 @@ module Apiwork
           parent.resolve_custom_type(type_name, visited:)
         end
 
-        def resolve_imported_enum_values(enum_name, visited:)
+        def resolve_imported_enum(enum_name, visited:)
           enum_string = enum_name.to_s
 
           imports.each do |import_alias, imported_contract|
@@ -657,18 +665,18 @@ module Apiwork
             next unless enum_string.start_with?(prefix)
 
             unprefixed_name = enum_string.delete_prefix(prefix).to_sym
-            result = imported_contract.enum_values(unprefixed_name, visited:)
-            return result if result
+            enum_definition = imported_contract.resolve_enum(unprefixed_name, visited:)
+            return enum_definition if enum_definition
           end
 
           nil
         end
 
-        def resolve_parent_enum_values(enum_name, visited:)
+        def resolve_parent_enum(enum_name, visited:)
           parent = superclass
           return nil unless parent < Contract::Base
 
-          parent.enum_values(enum_name, visited:)
+          parent.resolve_enum(enum_name, visited:)
         end
       end
 

@@ -114,7 +114,7 @@ RSpec.describe 'Type merging in exports', type: :integration do
         enum :status, values: %w[pending active archived]
       end
 
-      expect(api_class.enum_registry.values(:status)).to eq(%w[pending active archived])
+      expect(api_class.enum_definition(:status).values).to eq(%w[pending active archived])
     end
 
     it 'merges metadata with last-wins strategy' do

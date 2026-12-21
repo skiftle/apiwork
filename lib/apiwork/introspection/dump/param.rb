@@ -146,9 +146,7 @@ module Apiwork
           return nil unless options[:enum]
 
           if options[:enum].is_a?(Symbol)
-            scope = @contract_param.contract_class
-            api_class = @contract_param.contract_class.api_class
-            api_class.scoped_enum_name(scope, options[:enum])
+            @contract_param.contract_class.resolve_enum!(options[:enum]).name
           else
             options[:enum]
           end
@@ -172,7 +170,7 @@ module Apiwork
             deprecated: false,
             description: nil,
             discriminator: nil,
-            enum: element.enum,
+            enum: resolve_enum({ enum: element.enum }),
             example: nil,
             format: element.format,
             max: element.max,
@@ -211,7 +209,7 @@ module Apiwork
             deprecated: false,
             description: nil,
             discriminator: nil,
-            enum: resolve_variant_enum(variant),
+            enum: resolve_enum(variant),
             example: nil,
             format: nil,
             max: nil,
@@ -226,18 +224,6 @@ module Apiwork
             value: variant[:value],
             variants: [],
           }
-        end
-
-        def resolve_variant_enum(variant)
-          return nil unless variant[:enum]
-
-          if variant[:enum].is_a?(Symbol)
-            scope = @contract_param.contract_class
-            api_class = @contract_param.contract_class.api_class
-            api_class.scoped_enum_name(scope, variant[:enum])
-          else
-            variant[:enum]
-          end
         end
 
         def resolve_variant_of(variant)

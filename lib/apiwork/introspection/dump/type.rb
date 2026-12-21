@@ -129,11 +129,11 @@ module Apiwork
             of: resolve_of(options, scope),
             optional: options[:optional] == true,
             partial: options[:partial] == true,
-            shape: resolve_param_shape(options),
+            shape: resolve_param_shape(options, scope),
             tag: nil,
             type: reference ? :reference : (options[:type] || :unknown),
             value: options[:type] == :literal ? options[:value] : nil,
-            variants: build_nested_variants(options[:shape]),
+            variants: build_nested_variants(options[:shape], scope),
           }
 
           result[:default] = options[:default] if options.key?(:default)
@@ -150,7 +150,7 @@ module Apiwork
             deprecated: false,
             description: nil,
             discriminator: nil,
-            enum: resolve_variant_enum(variant, scope),
+            enum: resolve_enum(variant, scope),
             example: nil,
             format: nil,
             max: nil,
@@ -159,7 +159,7 @@ module Apiwork
             of: resolve_of(variant, scope),
             optional: false,
             partial: variant[:partial] == true,
-            shape: build_nested_shape(variant[:shape]),
+            shape: build_nested_shape(variant[:shape], scope),
             tag: variant[:tag],
             type: resolved_type,
             value: variant[:value],
@@ -167,34 +167,34 @@ module Apiwork
           }
         end
 
-        def build_nested_shape(shape)
+        def build_nested_shape(shape, scope)
           return {} unless shape
           return {} unless shape.respond_to?(:params)
 
           result = {}
 
           shape.params.sort_by { |name, _| name.to_s }.each do |name, param_options|
-            result[name] = build_param(name, param_options, nil)
+            result[name] = build_param(name, param_options, scope)
           end
 
           result
         end
 
-        def build_nested_variants(shape)
+        def build_nested_variants(shape, scope)
           return [] unless shape
           return [] unless shape.respond_to?(:variants)
 
-          shape.variants.map { |variant| build_variant(variant, nil) }
+          shape.variants.map { |variant| build_variant(variant, scope) }
         end
 
-        def resolve_param_shape(options)
-          return build_nested_shape(options[:shape]) if options[:shape]
+        def resolve_param_shape(options, scope)
+          return build_nested_shape(options[:shape], scope) if options[:shape]
 
           of = options[:of]
           return {} unless of
           return {} unless of.respond_to?(:shape)
 
-          of.shape ? build_nested_shape(of.shape) : {}
+          of.shape ? build_nested_shape(of.shape, scope) : {}
         end
 
         def resolve_type_reference(type_value, scope)
@@ -207,7 +207,7 @@ module Apiwork
           return nil unless options[:enum]
 
           if options[:enum].is_a?(Symbol)
-            @api_class.scoped_enum_name(scope, options[:enum])
+            resolve_scoped_enum_name(options[:enum], scope)
           else
             options[:enum]
           end
@@ -227,7 +227,7 @@ module Apiwork
             deprecated: false,
             description: nil,
             discriminator: union ? of.discriminator : nil,
-            enum: of.enum,
+            enum: resolve_enum({ enum: of.enum }, scope),
             example: nil,
             format: of.format,
             max: of.max,
@@ -237,7 +237,7 @@ module Apiwork
             optional: false,
             partial: false,
             reference: scoped_name,
-            shape: union ? {} : resolve_of_shape(of),
+            shape: union ? {} : resolve_of_shape(of, scope),
             tag: nil,
             type: scoped_name ? :reference : type_value,
             value: nil,
@@ -248,18 +248,8 @@ module Apiwork
           result
         end
 
-        def resolve_of_shape(of)
-          of.shape ? build_nested_shape(of.shape) : {}
-        end
-
-        def resolve_variant_enum(variant, scope)
-          return nil unless variant[:enum]
-
-          if variant[:enum].is_a?(Symbol)
-            @api_class.scoped_enum_name(scope, variant[:enum])
-          else
-            variant[:enum]
-          end
+        def resolve_of_shape(of, scope)
+          of.shape ? build_nested_shape(of.shape, scope) : {}
         end
 
         def build_enum(qualified_name, enum_definition)
@@ -342,6 +332,12 @@ module Apiwork
           return scoped_name if @api_class.type_registry.key?(scoped_name) || @api_class.enum_registry.key?(scoped_name)
 
           nil
+        end
+
+        def resolve_scoped_enum_name(enum_name, scope)
+          return enum_name unless scope
+
+          scope.resolve_enum!(enum_name).name
         end
 
         def registered_type?(type_name)

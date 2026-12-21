@@ -57,10 +57,6 @@ module Apiwork
         (scope ? @store[scoped_name(scope, name)] : nil) || @store[name]
       end
 
-      def values(name, scope: nil)
-        find(name, scope:)&.values
-      end
-
       def scoped_name(scope, name)
         return name unless scope
 
