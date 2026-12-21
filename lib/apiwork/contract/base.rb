@@ -625,6 +625,18 @@ module Apiwork
           resolve_enum(enum_name) || raise(ConfigurationError, "Enum :#{enum_name} not found.")
         end
 
+        def normalize_shape(shape)
+          return shape if shape.is_a?(Contract::Object)
+
+          contract_shape = Object.new(self)
+
+          shape.params.each do |name, param_options|
+            contract_shape.params[name] = param_options
+          end
+
+          contract_shape
+        end
+
         def scoped_type_name(name)
           api_class.scoped_type_name(self, name)
         end

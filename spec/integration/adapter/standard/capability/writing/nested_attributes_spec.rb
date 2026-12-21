@@ -25,6 +25,32 @@ RSpec.describe 'Nested attributes', type: :request do
       expect(created_invoice.items.count).to eq(2)
       expect(created_invoice.items.pluck(:description)).to contain_exactly('Consulting hours', 'Software license')
     end
+
+    it 'creates the invoice with string amounts in nested items' do
+      post '/api/v1/invoices',
+           as: :json,
+           params: {
+             invoice: {
+               customer_id: customer.id,
+               items: [
+                 {
+                   OP: 'create',
+                   adjustments: [{ OP: 'create', amount: '-150.00', description: 'Discount 10%' }],
+                   description: 'Consulting hours',
+                   invoice_id: 0,
+                   quantity: 10,
+                   unit_price: '150.00',
+                 },
+               ],
+               number: 'INV-001',
+             },
+           }
+
+      expect(response).to have_http_status(:created)
+      item = Item.last
+      expect(item.unit_price).to eq(150.00)
+      expect(item.adjustments.pluck(:amount)).to eq([-150.00])
+    end
   end
 
   describe 'PATCH /api/v1/invoices/:id' do

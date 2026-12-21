@@ -67,6 +67,8 @@ module Apiwork
         end
 
         def coerce(hash)
+          return coerce_union(hash, @shape) if @shape.is_a?(Union)
+
           coerced = hash.dup
 
           @shape.params.each do |name, param_options|
@@ -85,7 +87,7 @@ module Apiwork
           return coerce_union(value, param_options[:union]) if type == :union
           return coerce_array(value, param_options) if type == :array && value.is_a?(Array)
           return coerce_record(value, param_options) if type == :record && value.is_a?(Hash)
-          return Coercer.coerce(param_options[:shape], value) if param_options[:shape] && value.is_a?(Hash)
+          return Coercer.coerce(@shape.contract_class.normalize_shape(param_options[:shape]), value) if param_options[:shape] && value.is_a?(Hash)
 
           if value.is_a?(Hash) && type && !PRIMITIVES.key?(type)
             custom_shape = resolve_custom_shape(type)
@@ -107,7 +109,7 @@ module Apiwork
             if of_type == :union && item.is_a?(Hash)
               coerce_union(item, of_shape)
             elsif of_shape && item.is_a?(Hash)
-              Coercer.coerce(of_shape, item)
+              Coercer.coerce(@shape.contract_class.normalize_shape(of_shape), item)
             elsif of_type && PRIMITIVES.key?(of_type)
               coerced = coerce_primitive(item, of_type)
               coerced.nil? ? item : coerced
@@ -128,7 +130,7 @@ module Apiwork
 
           hash.transform_values do |item|
             if of_shape && item.is_a?(Hash)
-              Coercer.coerce(of_shape, item)
+              Coercer.coerce(@shape.contract_class.normalize_shape(of_shape), item)
             elsif of_type && PRIMITIVES.key?(of_type)
               coerced = coerce_primitive(item, of_type)
               coerced.nil? ? item : coerced
@@ -153,8 +155,12 @@ module Apiwork
             end
 
             if matching_variant
-              custom_shape = resolve_custom_shape(matching_variant[:type])
-              return Coercer.coerce(custom_shape, value) if custom_shape
+              variant_shape = if matching_variant[:type] == :object && matching_variant[:shape]
+                                @shape.contract_class.normalize_shape(matching_variant[:shape])
+                              else
+                                resolve_custom_shape(matching_variant[:type])
+                              end
+              return Coercer.coerce(variant_shape, value) if variant_shape
             end
           end
 
@@ -211,9 +217,15 @@ module Apiwork
 
           scope = type_definition.scope || @shape.contract_class
 
-          @type_cache[type_name] = Object.new(scope).tap do |type_shape|
-            type_shape.copy_type_definition_params(type_definition, type_shape)
-          end
+          @type_cache[type_name] = if type_definition.union? && type_definition.discriminator
+                                     Union.new(scope, discriminator: type_definition.discriminator).tap do |union|
+                                       union.variants.concat(type_definition.variants)
+                                     end
+                                   else
+                                     Object.new(scope).tap do |type_shape|
+                                       type_shape.copy_type_definition_params(type_definition, type_shape)
+                                     end
+                                   end
         end
       end
     end

@@ -19,12 +19,12 @@ If validation fails at step 2, Apiwork returns a `400 Bad Request` with structur
 
 ## Query vs Body
 
-Query parameters and body parameters are validated separately, but follow different coercion rules:
+Query parameters and body parameters are validated separately, and follow the same coercion rules:
 
 | Source | Format | Coercion |
 |--------|--------|----------|
 | Query (`?key=value`) | URL-encoded strings | Automatic — strings are coerced to declared types |
-| Body (JSON) | Already typed | None — values are validated as-is |
+| Body (JSON) | Typed JSON values | Automatic — values are coerced to declared types |
 
 Query parameters need coercion because URL query strings are always text. A `boolean? :active` in the query definition accepts `"true"`, `"1"`, or `"yes"` from the URL and coerces it to `true`.
 
