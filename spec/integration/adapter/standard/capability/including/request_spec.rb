@@ -155,4 +155,17 @@ RSpec.describe 'Includes', type: :request do
       expect(body['invoices'][0]['items'].length).to eq(1)
     end
   end
+
+  describe 'GET /api/v1/activities' do
+    let!(:activity) { Activity.create!(action: 'invoice.created', target: invoice1) }
+
+    it 'includes polymorphic association when requested' do
+      get '/api/v1/activities', params: { include: { target: true } }
+
+      expect(response).to have_http_status(:ok)
+      body = response.parsed_body
+      expect(body['activities'][0]['target']['number']).to eq('INV-001')
+      expect(body['activities'][0]['target']['target_type']).to eq('Invoice')
+    end
+  end
 end

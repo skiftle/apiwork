@@ -95,6 +95,7 @@ module Apiwork
         validate_include_option!
         validate_association_exists!
         validate_polymorphic!
+        validate_polymorphic_reflection!
         validate_nested_attributes!
         validate_query_options!
       end
@@ -311,6 +312,17 @@ module Apiwork
           detail: "Polymorphic association '#{@name}' cannot use #{option}: true#{suffix}",
           path: [@name],
         )
+      end
+
+      def validate_polymorphic_reflection!
+        return unless polymorphic?
+        return unless @model_class
+
+        reflection = @model_class.reflect_on_association(@name)
+        return unless reflection
+        return if reflection.polymorphic?
+
+        raise ConfigurationError, "Association '#{@name}' on #{@model_class.name} is not polymorphic"
       end
 
       def validate_include_option!

@@ -18,6 +18,8 @@ module Api
         attribute :target_type
         attribute :updated_at
       end
+
+      belongs_to :target, polymorphic: [InvoiceRepresentation]
     end
   end
 end

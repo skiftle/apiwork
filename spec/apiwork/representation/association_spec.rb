@@ -56,6 +56,21 @@ RSpec.describe Apiwork::Representation::Association do
         expect(association.writable?).to be(true)
       end
     end
+
+    context 'with polymorphic on an association that is not polymorphic' do
+      it 'raises ConfigurationError' do
+        representation_class = Class.new(Apiwork::Representation::Base) do
+          abstract!
+          model Item
+        end
+
+        target_representation_class = Class.new(Apiwork::Representation::Base) { abstract! }
+
+        expect do
+          described_class.new(:invoice, :belongs_to, representation_class, polymorphic: [target_representation_class])
+        end.to raise_error(Apiwork::ConfigurationError, /is not polymorphic/)
+      end
+    end
   end
 
   describe '#collection?' do

@@ -70,10 +70,18 @@ module Apiwork
         target = @representation.respond_to?(name) ? @representation.public_send(name) : @representation.record.public_send(name)
         return nil if target.nil?
 
+        nested_includes = @includes[name] || @includes[name.to_s] || @includes[name.to_sym] if @includes.is_a?(Hash)
+
+        if association.polymorphic?
+          target_representation_class = association.find_representation_for_type(target.class.polymorphic_name)
+          return nil unless target_representation_class
+
+          fields = serialize_variant_aware(target, target_representation_class, nested_includes)
+          return { association.discriminator => target_representation_class.polymorphic_name }.merge(fields)
+        end
+
         target_representation_class = association.representation_class
         return nil unless target_representation_class
-
-        nested_includes = @includes[name] || @includes[name.to_s] || @includes[name.to_sym] if @includes.is_a?(Hash)
 
         if association.collection?
           target.map { |record| serialize_variant_aware(record, target_representation_class, nested_includes) }
@@ -99,11 +107,17 @@ module Apiwork
       end
 
       def circular_reference?(association)
-        return false unless association.representation_class
-
-        association.representation_class.associations.values.any? do |nested_association|
-          nested_association.include == :always && nested_association.representation_class == @representation_class
+        resolve_representation_classes(association).any? do |target_representation_class|
+          target_representation_class.associations.values.any? do |nested_association|
+            nested_association.include == :always && resolve_representation_classes(nested_association).include?(@representation_class)
+          end
         end
+      end
+
+      def resolve_representation_classes(association)
+        return association.polymorphic if association.polymorphic?
+
+        [association.representation_class].compact
       end
 
       def explicitly_included?(name)

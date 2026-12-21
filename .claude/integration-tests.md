@@ -476,7 +476,7 @@ HTTP verbs in REST order: `get`, `post`, `patch`, `put`, `delete`.
 
 | Tests |
 |-------|
-| optional omitted, optional requested, always-included, multiple, nested, unknown error |
+| optional omitted, optional requested, always-included, multiple, nested, polymorphic, unknown error |
 
 #### Generated Types (`capability/including/types_spec.rb`)
 
