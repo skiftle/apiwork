@@ -108,9 +108,12 @@ module Apiwork
 
             def decode_nested_payload(payload, action_name)
               attributes = payload.except(Constants::OP)
-              return attributes unless action_name == :delete
 
-              attributes.merge(_destroy: true)
+              case action_name
+              when :create then attributes.transform_keys(id: :id_value)
+              when :update then attributes
+              when :delete then attributes.merge(_destroy: true)
+              end
             end
 
             def build_nested_union

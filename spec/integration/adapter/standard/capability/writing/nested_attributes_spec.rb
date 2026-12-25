@@ -148,6 +148,24 @@ RSpec.describe 'Nested attributes', type: :request do
       expect(Item.last.adjustments.pluck(:description)).to contain_exactly('Discount 10%', 'Rush fee')
     end
 
+    it 'creates the adjustment with the given id' do
+      invoice = Invoice.create!(customer: customer, number: 'INV-001')
+      item = Item.create!(invoice:, description: 'Consulting hours', quantity: 10, unit_price: 150.00)
+
+      patch "/api/v1/invoices/#{invoice.id}",
+            as: :json,
+            params: {
+              invoice: {
+                items: [
+                  { OP: 'update', adjustments: [{ OP: 'create', amount: -150.00, description: 'Discount 10%', id: 42 }], id: item.id },
+                ],
+              },
+            }
+
+      expect(response).to have_http_status(:ok)
+      expect(item.adjustments.pluck(:id)).to eq([42])
+    end
+
     it 'destroys deeply nested adjustment with OP delete' do
       invoice1 = Invoice.create!(customer: customer, number: 'INV-001')
       item1 = Item.create!(description: 'Consulting hours', invoice: invoice1, quantity: 10, unit_price: 150.00)

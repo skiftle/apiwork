@@ -104,8 +104,7 @@ RSpec.describe 'Writing nested types', type: :integration do
     it 'has adjustment nested create payload with writable fields' do
       payload = types[:adjustment_nested_create_payload]
 
-      expect(payload.shape.keys).to include(:OP, :amount, :description)
-      expect(payload.shape.keys).not_to include(:id)
+      expect(payload.shape.keys).to include(:OP, :amount, :description, :id)
     end
 
     it 'has adjustment nested delete payload with only OP and id' do
