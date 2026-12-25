@@ -28,8 +28,9 @@ module Apiwork
           value_null: 'Cannot be null',
         }.freeze
 
-        def initialize(shape)
+        def initialize(shape, decodes: [])
           @shape = shape
+          @decodes = decodes
         end
 
         def validate(data, current_depth: 0, max_depth: 10, path: [])
@@ -53,7 +54,8 @@ module Apiwork
           end
 
           issues.concat(check_unknown_params(data, path))
-          Result.new(issues:, params: build_ordered_params(params, data))
+          @decodes << [path, @shape.decode] if @shape.decode
+          Result.new(issues:, decodes: @decodes, params: build_ordered_params(params, data))
         end
 
         private
@@ -78,7 +80,7 @@ module Apiwork
           required_error = validate_required(name, value, param_options, data, field_path)
           return [[required_error], NOT_SET] if required_error
 
-          value = param_options[:default] if value.nil? && param_options.key?(:default)
+          value = param_options[:default].deep_dup if value.nil? && param_options.key?(:default)
           nullable_error = validate_nullable(name, value, param_options, data, field_path)
           return [[nullable_error], NOT_SET] if nullable_error
           return [[], data.key?(name) ? nil : NOT_SET] if value.nil?
@@ -209,7 +211,7 @@ module Apiwork
         end
 
         def validate_shape_object(value, nested_shape, field_path, max_depth, current_depth)
-          validator = Validator.new(@shape.contract_class.normalize_shape(nested_shape))
+          validator = Validator.new(@shape.contract_class.normalize_shape(nested_shape), decodes: @decodes)
 
           shape_result = validator.validate(
             value,
@@ -246,7 +248,7 @@ module Apiwork
             item_path = field_path + [key]
 
             if of_shape
-              validator = Validator.new(@shape.contract_class.normalize_shape(of_shape))
+              validator = Validator.new(@shape.contract_class.normalize_shape(of_shape), decodes: @decodes)
               shape_result = validator.validate(
                 item,
                 max_depth:,
@@ -322,7 +324,7 @@ module Apiwork
               error, validated = validate_union(nil, item, of_shape, item_path, current_depth:, max_depth:)
               error ? issues << error : values << validated
             elsif of_shape
-              validator = Validator.new(@shape.contract_class.normalize_shape(of_shape))
+              validator = Validator.new(@shape.contract_class.normalize_shape(of_shape), decodes: @decodes)
               shape_result = validator.validate(
                 item,
                 max_depth:,
@@ -454,6 +456,7 @@ module Apiwork
           most_specific_error = nil
 
           variants.each do |variant|
+            decode_count = @decodes.size
             error, validated_value = validate_variant(
               name,
               value,
@@ -465,6 +468,8 @@ module Apiwork
             )
 
             return [nil, validated_value] if error.nil?
+
+            @decodes.slice!(decode_count..)
 
             if error.code == :field_unknown
               most_specific_error = error
@@ -585,7 +590,7 @@ module Apiwork
           if variant_type == :object && variant_shape
             return [build_type_invalid_error(name, value, :object, path), nil] unless value.is_a?(Hash)
 
-            validator = Validator.new(@shape.contract_class.normalize_shape(variant_shape))
+            validator = Validator.new(@shape.contract_class.normalize_shape(variant_shape), decodes: @decodes)
             result = validator.validate(
               value,
               max_depth:,
@@ -646,7 +651,7 @@ module Apiwork
           type_shape = Object.new(scope, action_name: @shape.action_name)
           type_shape.copy_type_definition_params(type_definition, type_shape)
           type_shape.params.delete(exclude_param) if exclude_param
-          Validator.new(type_shape).validate(value, max_depth:, path:, current_depth: current_depth + 1)
+          Validator.new(type_shape, decodes: @decodes).validate(value, max_depth:, path:, current_depth: current_depth + 1)
         end
 
         def build_type_invalid_error(name, value, expected, path)

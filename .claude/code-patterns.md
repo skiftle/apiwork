@@ -200,14 +200,14 @@ end
 When there's only one class of a type within a module, skip the qualifier:
 
 ```ruby
-# Good — Writing capability has only one request transformer
-module Writing
+# Good — Filtering capability has only one request transformer
+module Filtering
   class RequestTransformer < Base; end
 end
 
 # Bad — unnecessary qualifier when there's only one
-module Writing
-  class OpFieldRequestTransformer < Base; end
+module Filtering
+  class IndexedHashRequestTransformer < Base; end
 end
 ```
 

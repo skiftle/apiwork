@@ -5,10 +5,12 @@ module Apiwork
     class Object
       class Validator
         class Result
-          attr_reader :issues,
+          attr_reader :decodes,
+                      :issues,
                       :params
 
-          def initialize(issues: [], params:)
+          def initialize(decodes: [], issues: [], params:)
+            @decodes = decodes
             @issues = issues
             @params = params
           end

@@ -6,6 +6,7 @@ module Apiwork
                 :params
 
     def initialize
+      @decode = nil
       @extends = []
       @merged = []
       @params = {}
@@ -1859,6 +1860,11 @@ module Apiwork
         optional: true,
         type: reference_type,
       )
+    end
+
+    def decode(&block)
+      @decode = block if block
+      @decode
     end
 
     def param(name, type: nil, **options, &block)

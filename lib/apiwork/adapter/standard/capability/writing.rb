@@ -7,8 +7,6 @@ module Apiwork
         class Writing < Adapter::Capability::Base
           capability_name :writing
 
-          request_transformer RequestTransformer
-
           contract_builder ContractBuilder
 
           operation Operation

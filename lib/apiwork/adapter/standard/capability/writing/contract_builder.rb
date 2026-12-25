@@ -85,11 +85,16 @@ module Apiwork
 
             def build_nested_payload(action_name)
               type_name = [:nested, action_name, :payload].join('_').to_sym
-              return if type?(type_name)
+              declared = api_class.type_registry.key?(scoped_type_name(type_name))
+              return if type?(type_name) && !declared
 
               writable = action_name != :delete
 
               object(type_name) do |object|
+                object.decode { |payload| decode_nested_payload(payload, action_name) }
+
+                next if declared
+
                 object.literal(Constants::OP, value: action_name.to_s)
                 object.param(:id, optional: action_name != :delete, type: primary_key_type) unless action_name == :create
 
@@ -99,6 +104,13 @@ module Apiwork
                   object.param(param_config[:name], **param_config[:options])
                 end
               end
+            end
+
+            def decode_nested_payload(payload, action_name)
+              attributes = payload.except(Constants::OP)
+              return attributes unless action_name == :delete
+
+              attributes.merge(_destroy: true)
             end
 
             def build_nested_union

@@ -93,5 +93,31 @@ RSpec.describe Apiwork::Contract::RequestParser do
         expect(result.request.query).to eq({ page: 1 })
       end
     end
+
+    context 'with a type that has a decode' do
+      it 'returns the decoded result' do
+        contract_class = create_test_contract do
+          object :item do
+            decode { |item| item.merge(quantity: 1) }
+            string :description
+          end
+
+          action :create do
+            request do
+              body do
+                reference :item
+              end
+            end
+          end
+        end
+
+        parser = described_class.new(contract_class, :create)
+        request = Apiwork::Request.new(body: { item: { description: 'Consulting hours' } }, query: {})
+        result = parser.parse(request)
+
+        expect(result.issues).to be_empty
+        expect(result.request.body).to eq({ item: { description: 'Consulting hours', quantity: 1 } })
+      end
+    end
   end
 end

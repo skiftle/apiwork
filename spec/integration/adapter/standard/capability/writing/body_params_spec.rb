@@ -25,6 +25,17 @@ RSpec.describe 'Body params', type: :request do
       expect(body['invoice']['sent']).to be(false)
     end
 
+    it 'creates the invoice with an OP key in metadata' do
+      metadata = { 'id' => 42, 'OP' => 'delete' }
+
+      post '/api/v1/invoices',
+           as: :json,
+           params: { invoice: { metadata:, customer_id: customer.id, number: 'INV-001' } }
+
+      expect(response).to have_http_status(:created)
+      expect(Invoice.last.metadata).to eq(metadata)
+    end
+
     it 'returns error for unknown field in body' do
       post '/api/v1/invoices',
            as: :json,

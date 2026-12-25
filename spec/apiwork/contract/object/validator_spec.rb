@@ -213,6 +213,27 @@ RSpec.describe Apiwork::Contract::Object::Validator do
       end
     end
 
+    context 'when a field with a hash default is omitted' do
+      it 'returns a copy of the default value' do
+        contract_class = create_test_contract do
+          action :create do
+            request do
+              body do
+                unknown :metadata, default: {}
+              end
+            end
+          end
+        end
+
+        shape = contract_class.action_for(:create).request.body
+        validator = described_class.new(shape)
+        result = validator.validate({})
+
+        expect(result.params).to eq({ metadata: {} })
+        expect(result.params[:metadata]).not_to be(shape.params[:metadata][:default])
+      end
+    end
+
     context 'when fields are provided in another order than the shape' do
       it 'returns the params in the order of the data' do
         contract_class = create_test_contract do
@@ -549,6 +570,72 @@ RSpec.describe Apiwork::Contract::Object::Validator do
 
         expect(result).to be_invalid
         expect(result.issues.first.code).to eq(:type_invalid)
+      end
+    end
+
+    context 'with a type that has a decode' do
+      it 'returns the decode with the path of the value' do
+        contract_class = create_test_contract do
+          object :item do
+            decode { |item| item.merge(quantity: 1) }
+            string :description
+          end
+
+          action :create do
+            request do
+              body do
+                reference :item
+              end
+            end
+          end
+        end
+
+        shape = contract_class.action_for(:create).request.body
+        validator = described_class.new(shape)
+        result = validator.validate({ item: { description: 'Consulting hours' } })
+        path, decode = result.decodes.first
+
+        expect(result.decodes.length).to eq(1)
+        expect(path).to eq([:item])
+        expect(decode.call({ description: 'Consulting hours' })).to eq({ description: 'Consulting hours', quantity: 1 })
+      end
+
+      it 'returns the decode of the matching variant only' do
+        contract_class = create_test_contract do
+          object :item do
+            decode { |item| item.merge(quantity: 1) }
+            string :description
+          end
+
+          object :adjustment do
+            decode { |adjustment| adjustment.merge(description: 'Rush fee') }
+            decimal :amount
+          end
+
+          action :create do
+            request do
+              body do
+                union :payment do
+                  variant do
+                    reference :item
+                  end
+                  variant do
+                    reference :adjustment
+                  end
+                end
+              end
+            end
+          end
+        end
+
+        shape = contract_class.action_for(:create).request.body
+        validator = described_class.new(shape)
+        result = validator.validate({ payment: { amount: 50.00 } })
+        path, decode = result.decodes.first
+
+        expect(result.decodes.length).to eq(1)
+        expect(path).to eq([:payment])
+        expect(decode.call({ amount: 50.00 })).to eq({ amount: 50.00, description: 'Rush fee' })
       end
     end
   end

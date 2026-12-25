@@ -41,7 +41,17 @@ module Apiwork
         validated = shape.validate(data)
         return [{}, validated.issues] if validated.invalid?
 
-        [shape.transform(shape.deserialize(validated.params)), []]
+        [shape.transform(decode(shape.deserialize(validated.params), validated.decodes)), []]
+      end
+
+      def decode(params, decodes)
+        decodes.each do |path, decode|
+          *parent_path, key = path
+          parent = parent_path.empty? ? params : params.dig(*parent_path)
+          parent[key] = decode.call(parent[key])
+        end
+
+        params
       end
 
       def action

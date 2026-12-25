@@ -493,7 +493,7 @@ HTTP verbs in REST order: `get`, `post`, `patch`, `put`, `delete`.
 
 | File | Tests |
 |------|-------|
-| `body_params_spec.rb` | writable fields, unknown field rejection, partial update, decode transformer |
+| `body_params_spec.rb` | writable fields, OP key in an attribute, unknown field rejection, partial update, decode transformer |
 | `nested_attributes_spec.rb` | create/update/delete nested, OP field, mixed ops, deep nesting, string coercion in nested payloads |
 | `custom_actions_spec.rb` | member body, collection query, collection body, unknown field error, defaults |
 

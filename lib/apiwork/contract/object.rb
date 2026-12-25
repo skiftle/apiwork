@@ -335,6 +335,8 @@ module Apiwork
       def copy_type_definition_params(type_definition, target_param)
         return unless type_definition.object?
 
+        target_param.decode(&type_definition.shape.decode)
+
         type_definition.params.each do |param_name, param_options|
           nested_shape = param_options[:shape]
 
