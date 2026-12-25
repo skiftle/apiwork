@@ -93,7 +93,7 @@ module Apiwork
     # Exposes data as an API response.
     #
     # When a representation is linked via {Contract::Base.representation}, data is serialized
-    # through the representation. Otherwise, data is rendered as-is. Key transformation
+    # through the representation. A hash is rendered as-is. Key transformation
     # is applied according to the API's {API::Base.key_format}.
     #
     # @param data [Object, Array]
@@ -130,16 +130,13 @@ module Apiwork
         return
       end
 
-      body = if representation_class
-               action = resource.actions[action_name.to_sym]
-               if action.collection?
-                 adapter.process_collection(data, representation_class, contract.request, context:, meta:)
-               else
-                 adapter.process_member(data, representation_class, contract.request, context:, meta:)
-               end
-             else
+      body = if data.is_a?(Hash)
                data[:meta] = meta if meta.present?
                data.deep_symbolize_keys
+             elsif resource.actions[action_name.to_sym].collection?
+               adapter.process_collection(data, representation_class, contract.request, context:, meta:)
+             else
+               adapter.process_member(data, representation_class, contract.request, context:, meta:)
              end
 
       response = Response.new(body: deep_as_json(body))

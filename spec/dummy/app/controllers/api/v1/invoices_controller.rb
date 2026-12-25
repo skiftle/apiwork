@@ -43,6 +43,10 @@ module Api
         expose invoice
       end
 
+      def numbers
+        expose({ numbers: Invoice.order(:number).pluck(:number) })
+      end
+
       def search
         expose Invoice.search(contract.query[:q])
       end

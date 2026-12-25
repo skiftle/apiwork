@@ -137,9 +137,9 @@ The adapter handles both success and failure automatically.
 
 See [Validation](../adapters/standard-adapter/validation.md) for the full error mapping.
 
-## Without Representation
+## Hash
 
-When the contract has no linked representation, `expose` renders data as-is with key transformation:
+`expose` renders a hash as-is with key transformation:
 
 ```ruby
 def status

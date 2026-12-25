@@ -67,6 +67,7 @@ Apiwork::API.define '/api/v1' do
     end
 
     collection do
+      get :numbers
       get :search
       post :bulk_create
     end
