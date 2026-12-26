@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.7.3](https://github.com/skiftle/apiwork/compare/apiwork/v0.7.2...apiwork/v0.7.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* coerce the values of a discriminated union ([44c7550](https://github.com/skiftle/apiwork/commit/44c75503f7c5ef8f10348cfbf2e7b77cb032c74a))
+* create a nested record with the given id ([17ba9b5](https://github.com/skiftle/apiwork/commit/17ba9b524246bc6788ae5307e86f4b24ac626c40))
+* export the description and deprecation of a type reference in OpenAPI ([3b3755e](https://github.com/skiftle/apiwork/commit/3b3755e346fbd50dc2fb16921c4fae8ec603e854))
+* export the registered name of an enum or type reference ([7245f0f](https://github.com/skiftle/apiwork/commit/7245f0fe2d2cea6fc70a884e5da656aa4e522b2e))
+* expose a hash as-is ([ea4ca78](https://github.com/skiftle/apiwork/commit/ea4ca7806c0de87ffb57cf525de5c7911a2bcc5d))
+* keep an OP key outside a nested association ([8a2eccb](https://github.com/skiftle/apiwork/commit/8a2eccbd57f5df762077d35495db7ae5669c11a6))
+* keep the key order of the request in the validated params ([11b2b90](https://github.com/skiftle/apiwork/commit/11b2b905401d1c99671e7a555f81f1223ec988b5))
+* reference a union type by name ([0f20823](https://github.com/skiftle/apiwork/commit/0f20823808e4edf005a1d0164834f58f3c2e7911))
+* require a representation for an association ([fe912a9](https://github.com/skiftle/apiwork/commit/fe912a923d9135b2ab3a61785767dd8dfb247b81))
+* serialize a polymorphic association ([c7875de](https://github.com/skiftle/apiwork/commit/c7875de49c23451e06276215b0a740db277210a3))
+
 ## [0.7.2](https://github.com/skiftle/apiwork/compare/apiwork/v0.7.1...apiwork/v0.7.2) (2026-12-05)
 
 
