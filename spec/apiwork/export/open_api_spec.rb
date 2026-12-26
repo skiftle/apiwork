@@ -64,6 +64,7 @@ RSpec.describe Apiwork::Export::OpenAPI do
         object :payment do
           integer :id
           reference :invoice
+          reference :original_invoice, deprecated: true, description: 'Original invoice', to: :invoice
           reference :receipt, nullable: true
           string :method
         end
@@ -280,6 +281,16 @@ RSpec.describe Apiwork::Export::OpenAPI do
     context 'with reference fields' do
       it 'generates $ref for reference fields' do
         expect(schemas['payment'][:properties]['invoice']).to eq({ '$ref': '#/components/schemas/invoice' })
+      end
+
+      it 'generates description and deprecated beside $ref' do
+        expect(schemas['payment'][:properties]['original_invoice']).to eq(
+          {
+            '$ref': '#/components/schemas/invoice',
+            deprecated: true,
+            description: 'Original invoice',
+          },
+        )
       end
     end
 

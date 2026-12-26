@@ -300,10 +300,13 @@ module Apiwork
 
       def map_field(param)
         if param.reference? && type_exists?(param.reference)
-          return apply_nullable(
+          schema = apply_nullable(
             { '$ref': "#/components/schemas/#{transform_key(param.reference)}" },
             param.nullable?,
           )
+          schema[:description] = param.description if param.description
+          schema[:deprecated] = true if param.deprecated?
+          return schema
         end
 
         if param.scalar? && param.enum?
