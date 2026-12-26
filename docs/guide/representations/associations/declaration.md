@@ -61,6 +61,8 @@ For non-standard names, specify explicitly:
 has_many :recent_invoices, representation: InvoiceRepresentation
 ```
 
+Without a representation for the association, Apiwork raises a `ConfigurationError` when the representation loads.
+
 ## Response Shape
 
 ```ruby

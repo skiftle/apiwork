@@ -71,6 +71,28 @@ RSpec.describe Apiwork::Representation::Association do
         end.to raise_error(Apiwork::ConfigurationError, /is not polymorphic/)
       end
     end
+
+    context 'without polymorphic on an association that is polymorphic' do
+      it 'raises ConfigurationError' do
+        representation_class = Class.new(Apiwork::Representation::Base) { model Activity }
+        stub_const('ActivityRepresentation', representation_class)
+
+        expect do
+          described_class.new(:target, :belongs_to, representation_class)
+        end.to raise_error(Apiwork::ConfigurationError, /is polymorphic/)
+      end
+    end
+
+    context 'without a representation for the association' do
+      it 'raises ConfigurationError' do
+        representation_class = Class.new(Apiwork::Representation::Base) { model Item }
+        stub_const('ItemRepresentation', representation_class)
+
+        expect do
+          described_class.new(:adjustments, :has_many, representation_class)
+        end.to raise_error(Apiwork::ConfigurationError, /Could not find representation/)
+      end
+    end
   end
 
   describe '#collection?' do

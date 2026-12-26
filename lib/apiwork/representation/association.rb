@@ -94,6 +94,7 @@ module Apiwork
         detect_polymorphic_discriminator! if @polymorphic
         validate_include_option!
         validate_association_exists!
+        validate_representation_exists!
         validate_polymorphic!
         validate_polymorphic_reflection!
         validate_nested_attributes!
@@ -358,6 +359,21 @@ module Apiwork
         )
 
         raise error
+      end
+
+      def validate_representation_exists!
+        return if @owner_representation_class.abstract?
+        return if @owner_representation_class.name.nil?
+        return if @model_class.nil?
+        return if polymorphic?
+        return if representation_class
+
+        reflection = @model_class.reflect_on_association(@name)
+        raise ConfigurationError, "Association '#{@name}' on #{@model_class.name} is polymorphic" if reflection.polymorphic?
+
+        raise ConfigurationError,
+              "Could not find representation for association '#{@name}' in #{@owner_representation_class.name}. " \
+              "Either create the representation or declare it explicitly with 'representation: YourRepresentation'"
       end
 
       def validate_nested_attributes!
