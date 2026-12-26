@@ -28,8 +28,8 @@ module Apiwork
         private
 
         def build_param(name, options)
-          return build_union_param(options) if options[:type] == :union
           return build_custom_type_param(options) if options[:custom_type]
+          return build_union_param(options) if options[:type] == :union
 
           reference = resolve_type_reference(options[:type])
 
@@ -402,23 +402,14 @@ module Apiwork
         end
 
         def qualified_name(type_name, contract_param)
-          return type_name if global_type?(type_name, contract_param)
+          type_definition = contract_param.contract_class.resolve_custom_type(type_name)
+          return type_definition.name if type_definition
           return type_name if global_enum?(type_name, contract_param)
           return type_name if imported_type?(type_name, contract_param)
 
           scope = contract_param.contract_class
           api_class = contract_param.contract_class.api_class
           api_class.scoped_type_name(scope, type_name)
-        end
-
-        def global_type?(type_name, contract_param)
-          api_class = contract_param.contract_class.api_class
-          return false unless api_class
-
-          type_definition = api_class.type_registry[type_name]
-          return false unless type_definition
-
-          type_definition.scope.nil?
         end
 
         def global_enum?(enum_name, contract_param)

@@ -410,7 +410,7 @@ module Apiwork
         }.compact
 
         params[:default] = default unless UNSET.equal?(default)
-        @params[name] = (@params[name] || {}).merge(params)
+        @params[name] = (@params[name] || {}).except(:custom_type).merge(params)
       end
 
       def define_union_param(name, as:, default:, discriminator:, optional:, options:, resolved_enum:, &block)
@@ -431,7 +431,7 @@ module Apiwork
         }.compact
 
         params[:default] = default unless UNSET.equal?(default)
-        @params[name] = (@params[name] || {}).merge(params)
+        @params[name] = (@params[name] || {}).except(:custom_type).merge(params)
       end
 
       def define_regular_param(name, as:, default:, of:, optional:, options:, resolved_enum:, shape:, type:, visited_types:, &block)
@@ -591,7 +591,7 @@ module Apiwork
         }.compact
 
         params[:default] = default unless UNSET.equal?(default)
-        @params[name] = (@params[name] || {}).merge(params)
+        @params[name] = (@params[name] || {}).except(:custom_type).merge(params)
         @params[name][:shape] = resolved_shape if resolved_shape
       end
 

@@ -24,9 +24,18 @@ RSpec.describe 'Introspection scoped param references', type: :integration do
 
         enum :status, values: %w[draft sent paid]
 
+        union :customer, discriminator: :type do
+          variant tag: :person do
+            object do
+              string :status, enum: :status
+            end
+          end
+        end
+
         action :create do
           request do
             body do
+              reference :customer
               string :layer, enum: :error_layer
               string :method, enum: :billing_method
 
@@ -63,6 +72,53 @@ RSpec.describe 'Introspection scoped param references', type: :integration do
       variant = body[:payer].variants.first
 
       expect(variant.enum).to eq(:invoice_status)
+    end
+
+    it 'returns scoped type reference to a union' do
+      expect(body[:customer].reference).to eq(:invoice_customer)
+    end
+
+    it 'returns inherited type reference to a union with the name of its contract' do
+      receipt_contract_class = Class.new(invoice_contract_class)
+      receipt_contract_class.instance_variable_set(:@api_class, ApiTestHelper.api_class)
+
+      receipt_contract_class.class_eval do
+        identifier :receipt
+
+        action :create do
+          request do
+            body do
+              reference :customer
+            end
+          end
+        end
+      end
+
+      param = receipt_contract_class.introspect.actions[:create].request.body[:customer]
+
+      expect(param.reference).to eq(:invoice_customer)
+    end
+
+    it 'returns the union of a param that replaces a type reference' do
+      invoice_contract_class.class_eval do
+        action :create do
+          request do
+            body do
+              union :customer, discriminator: :type do
+                variant tag: :company do
+                  object do
+                    string :status, enum: :status
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+
+      param = invoice_contract_class.introspect.actions[:create].request.body[:customer]
+
+      expect(param.type).to eq(:union)
     end
 
     it 'returns inherited enum reference with the name of its contract' do
